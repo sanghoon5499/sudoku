@@ -58,7 +58,6 @@ button:disabled {
 .app-header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   min-height: 76px;
   border-bottom: 1px solid #e6ebf1;
 }
@@ -69,26 +68,6 @@ button:disabled {
   font-weight: 700;
   letter-spacing: -0.8px;
   text-decoration: none;
-}
-
-.menu-button {
-  display: grid;
-  width: 42px;
-  height: 42px;
-  padding: 9px;
-  border: 0;
-  border-radius: 50%;
-  color: var(--accent);
-  background: transparent;
-  place-items: center;
-}
-
-.menu-button svg {
-  width: 24px;
-  fill: none;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-width: 1.8;
 }
 
 .game-layout {
@@ -135,7 +114,7 @@ button:disabled {
 }
 
 .meta-value,
-.difficulty-button {
+.difficulty-control select {
   min-height: 24px;
   color: var(--text);
   font-size: 16px;
@@ -143,23 +122,32 @@ button:disabled {
   line-height: 24px;
 }
 
-.difficulty-button {
+.difficulty-control {
+  position: relative;
   display: inline-flex;
   align-items: center;
   align-self: flex-start;
-  gap: 5px;
-  padding: 0;
-  border: 0;
-  background: transparent;
 }
 
-.difficulty-button svg {
+.difficulty-control select {
+  appearance: none;
+  padding: 0 21px 0 0;
+  border: 0;
+  outline-offset: 3px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.difficulty-control svg {
+  position: absolute;
+  right: 2px;
   width: 14px;
   fill: none;
   stroke: currentColor;
   stroke-linecap: round;
   stroke-linejoin: round;
   stroke-width: 1.7;
+  pointer-events: none;
 }
 
 .sudoku-board {
@@ -183,10 +171,12 @@ button:disabled {
   border-bottom: 1px solid var(--board-line);
   color: var(--given-number);
   background: #ffffff;
+  cursor: pointer;
   font-size: clamp(22px, 5.8vw, 36px);
   font-weight: 500;
   line-height: 1;
   place-items: center;
+  user-select: none;
 }
 
 .sudoku-cell.box-right {
@@ -226,10 +216,26 @@ button:disabled {
   background: var(--mistake-cell);
 }
 
-.sudoku-cell:focus-visible {
-  z-index: 2;
-  outline: 3px solid var(--accent);
-  outline-offset: -3px;
+.cell-notes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  width: 100%;
+  height: 100%;
+  padding: 4%;
+  color: var(--user-number);
+  font-size: clamp(8px, 1.7vw, 12px);
+  font-weight: 500;
+  line-height: 1;
+}
+
+.cell-notes > span {
+  display: grid;
+  place-items: center;
+}
+
+.sudoku-cell:focus {
+  outline: none;
 }
 
 .control-panel {
@@ -238,7 +244,7 @@ button:disabled {
 
 .tool-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 12px;
   margin-bottom: 28px;
 }
@@ -252,8 +258,28 @@ button:disabled {
   border: 0;
   color: var(--text);
   background: transparent;
+  cursor: pointer;
   font-size: 13px;
   font-weight: 500;
+}
+
+.tool-button:disabled {
+  color: #9aa6b5;
+  cursor: default;
+}
+
+.tool-button:not(:disabled):hover .tool-icon {
+  background: #dbe9f7;
+}
+
+.tool-button.is-active .tool-icon {
+  color: #ffffff;
+  background: var(--accent);
+}
+
+.tool-button.is-active .notes-state {
+  color: var(--accent);
+  background: #ffffff;
 }
 
 .tool-icon {
@@ -307,9 +333,25 @@ button:disabled {
   border-radius: 8px;
   color: var(--accent);
   background: var(--accent-soft);
+  cursor: pointer;
   font-size: 30px;
   font-weight: 500;
+  transition: background-color 120ms ease, transform 120ms ease;
   place-items: center;
+}
+
+.number-pad button:not(:disabled):hover {
+  background: #dbe9f7;
+}
+
+.number-pad button:not(:disabled):active {
+  transform: translateY(1px);
+}
+
+.number-pad button:disabled,
+.number-pad button.is-complete {
+  color: #a7b3c1;
+  background: #f0f3f7;
 }
 
 .new-game-button {
@@ -321,8 +363,67 @@ button:disabled {
   border-radius: 8px;
   color: #ffffff;
   background: var(--accent);
+  cursor: pointer;
   font-size: 16px;
   font-weight: 650;
+  transition: background-color 120ms ease;
+}
+
+.new-game-button:hover {
+  background: var(--accent-hover);
+}
+
+.keyboard-help {
+  margin: 14px 8px 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+  text-align: center;
+}
+
+.completion-overlay {
+  position: fixed;
+  z-index: 10;
+  inset: 0;
+  display: grid;
+  padding: 24px;
+  background: rgb(22 35 51 / 48%);
+  place-items: center;
+}
+
+.completion-overlay[hidden] {
+  display: none;
+}
+
+.completion-card {
+  width: min(100%, 360px);
+  padding: 34px;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 20px 60px rgb(22 35 51 / 25%);
+  text-align: center;
+}
+
+.completion-mark {
+  display: grid;
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 18px;
+  border-radius: 50%;
+  color: #ffffff;
+  background: var(--accent);
+  font-size: 34px;
+  place-items: center;
+}
+
+.completion-card h2 {
+  margin: 0;
+  font-size: 26px;
+}
+
+.completion-card p {
+  margin: 10px 0 4px;
+  color: var(--muted);
 }
 
 .sr-only {
