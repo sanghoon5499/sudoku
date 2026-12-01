@@ -25,8 +25,7 @@ function createEmptyNotes() {
 
 function getCellHighlightValues(game, index) {
   const value = game.values[index];
-  if (value !== 0) return [value];
-  return game.notes[index].length > 0 ? [...game.notes[index]] : [];
+  return value === 0 ? [] : [value];
 }
 
 function createNewState(difficulty) {
@@ -40,6 +39,7 @@ function createNewState(difficulty) {
     values: [...generated.puzzle],
     notes: createEmptyNotes(),
     selectedIndex: firstEmptyCell,
+    highlightAnchorIndex: null,
     highlightedValues: [],
     mistakes: 0,
     notesMode: false,
@@ -99,19 +99,34 @@ function loadGame() {
       saved.selectedIndex < 81
         ? saved.selectedIndex
         : Math.max(firstEmptyCell, 0);
+    const savedAnchorIndex =
+      Number.isInteger(saved.highlightAnchorIndex) &&
+      saved.highlightAnchorIndex >= 0 &&
+      saved.highlightAnchorIndex < 81
+        ? saved.highlightAnchorIndex
+        : null;
     const savedHighlights = Array.isArray(saved.highlightedValues)
       ? [...new Set(saved.highlightedValues)].filter(
           (value) => Number.isInteger(value) && value >= 1 && value <= 9,
         )
       : [];
+    const hasSavedHighlightContext =
+      savedAnchorIndex !== null && savedHighlights.length > 0;
+    const fallbackAnchorIndex =
+      saved.values[selectedIndex] !== 0 ? selectedIndex : null;
+    const highlightAnchorIndex = hasSavedHighlightContext
+      ? savedAnchorIndex
+      : fallbackAnchorIndex;
 
     return {
       ...saved,
       selectedIndex,
-      highlightedValues:
-        savedHighlights.length > 0
-          ? savedHighlights
-          : getCellHighlightValues(saved, selectedIndex),
+      highlightAnchorIndex,
+      highlightedValues: hasSavedHighlightContext
+        ? savedHighlights
+        : fallbackAnchorIndex === null
+          ? []
+          : [saved.values[fallbackAnchorIndex]],
       notesMode: Boolean(saved.notesMode),
       completed: Boolean(saved.completed),
       timerStartedAt: Date.now(),
@@ -217,12 +232,16 @@ function describeCell(index) {
 
 function renderBoard() {
   const highlightedValues = state.highlightedValues;
+  const highlightAnchorIndex = state.highlightAnchorIndex;
 
   board.querySelectorAll(".sudoku-cell").forEach((cell, index) => {
     const value = state.values[index];
     const isGiven = state.puzzle[index] !== 0;
     const isSelected = index === state.selectedIndex;
-    const isRelated = !isSelected && sharesGroup(index, state.selectedIndex);
+    const isRelated =
+      !isSelected &&
+      highlightAnchorIndex !== null &&
+      sharesGroup(index, highlightAnchorIndex);
     const isMatching =
       !isSelected && value !== 0 && highlightedValues.includes(value);
     const isMistake =
@@ -305,6 +324,7 @@ function selectCell(index, moveFocus = false) {
 
   state.selectedIndex = index;
   if (selectedHighlights.length > 0) {
+    state.highlightAnchorIndex = index;
     state.highlightedValues = selectedHighlights;
   }
   renderBoard();
@@ -356,6 +376,7 @@ function enterNumber(value) {
     state.values[index] = previousValue === value ? 0 : value;
     state.notes[index] = [];
     if (state.values[index] !== 0) {
+      state.highlightAnchorIndex = index;
       state.highlightedValues = [state.values[index]];
     }
 
