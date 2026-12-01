@@ -55,21 +55,6 @@ button:disabled {
   padding: 0 28px 56px;
 }
 
-.app-header {
-  display: flex;
-  align-items: center;
-  min-height: 76px;
-  border-bottom: 1px solid #e6ebf1;
-}
-
-.brand {
-  color: var(--accent);
-  font-size: 29px;
-  font-weight: 700;
-  letter-spacing: -0.8px;
-  text-decoration: none;
-}
-
 .game-layout {
   display: grid;
   grid-template-columns: minmax(360px, var(--board-size)) minmax(250px, 330px);
@@ -443,14 +428,6 @@ button:disabled {
   .app-shell {
     width: 100%;
     padding: 0 16px 32px;
-  }
-
-  .app-header {
-    min-height: 62px;
-  }
-
-  .brand {
-    font-size: 26px;
   }
 
   .game-layout {

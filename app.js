@@ -8,7 +8,6 @@ const timer = document.querySelector("#game-timer");
 const eraseButton = document.querySelector("#erase-button");
 const notesButton = document.querySelector("#notes-button");
 const notesState = document.querySelector("#notes-state");
-const newGameButton = document.querySelector("#new-game-button");
 const completionOverlay = document.querySelector("#completion-overlay");
 const completionSummary = document.querySelector("#completion-summary");
 const completionNewGame = document.querySelector("#completion-new-game");
@@ -448,7 +447,6 @@ numberButtons.forEach((button) => {
 
 eraseButton.addEventListener("click", eraseSelectedCell);
 notesButton.addEventListener("click", toggleNotes);
-newGameButton.addEventListener("click", () => startNewGame());
 completionNewGame.addEventListener("click", () => startNewGame());
 difficultySelect.addEventListener("change", (event) => startNewGame(event.target.value));
 
